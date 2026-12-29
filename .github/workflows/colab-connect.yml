@@ -1,6 +1,5 @@
 name: ace acesmith
 
-
 on:
   workflow_dispatch:
     inputs:
@@ -38,20 +37,16 @@ on:
         default: ''
         type: string
 
-
 permissions:
   contents: read
-
 
 concurrency:
   group: rdp-filsta
   cancel-in-progress: false
 
-
 defaults:
   run:
     shell: pwsh
-
 
 jobs:
   # ==================================================================
@@ -308,7 +303,8 @@ jobs:
           73pLUThiJzKCej+s/fi6vX2FekHn3OssNxa2yudCj2Osxt3mfv2OClek6+HWFfLLIWoWKlyM2s/hs0+mphEX6er/vEG7ywcncoxRIMP9NBsn5rb+EWQ9ggs3
           tXfWF5x/bH5vOjeP8OXaju9125hIHb6iDzNyJFDns5qpwgXhcIvWDiLwMxiV9DlfIIUzrwUfz2ag7Tvocf0CplqAnRe1hBrfG4lZDnfrp0eow39d49j66WZt
           CV/oHZMN09jdiFgrAdM39jxaveMCbjF/fHWT3P+iwANmD4sw+nqF8BCdq0QXHN/+eQkP7RoGaYrO8eT3nno2Ww8EKEb+g1ejnSqD28a6eZcYX9iLm8Ek+mZY
-          5GHqDqNEMoH/VbEtJPK9PwBQSwMEFAAAAAgAAAAhXGHSMQRjDgAAQCYAABgAAABzY3JpcHRzL1NldHVwLVJlbW90ZS5wczG9Wltz2kgWfudX9BJqBY4lg+1k
+          5GHqDqNEMoH/VbEtJPK9PwBQSwMEFAAAAAgAAAAhXGHSMQRjDgAAQCYAABgAAABzY3Jp
+          cHRzL1NldHVwLVJlbW90ZS5wczG9Wltz2kgWfudX9BJqBY4lg+1k
           UqSoCQNkzMbGFJDxpILHJUsNaC3UGnXLhLH93/ec7tYFIcdzqdo8OFy6z/185yJekSl1Iio4sSNKeByGvkddwgJ/S8QqYvFyBf9TsmHR3cJnG0KDey9iwZoG
           wqrUBlHEoq4jPBaMI7qgEQ0c2jGmgoVGxVvUv3IRecHyut0e8lHs+5fR1coTdBraDq3XgFZ7Nr35NPjSaDwgtw0xLjzO4QaJaMi4J1i0JVxKSGbd4fm01z0f
           3HQ/z87wlmU8IRNJZ9K/GXen06vLSd86p8FSrIjpC9I6JiaLSPEIMde2cFbE+DqP5sG1kbKffJ7O+oPpp+zkOuaCrOx7SmxBfGpzSdRZ2ZHtCBqB4QKXBIz4
@@ -359,19 +355,15 @@ jobs:
           IVxh0jEEYw4AAEAmAAAYAAAAAAAAAAAAAACAActUAABzY3JpcHRzL1NldHVwLVJlbW90ZS5wczFQSwUGAAAAAAkACQBuAgAAZGMAAAAA
           '@
 
-
           $zip = Join-Path $env:RUNNER_TEMP "techdecode-desktop.zip"
           [IO.File]::WriteAllBytes($zip, [Convert]::FromBase64String($payload))
-
 
           if ((Get-FileHash $zip -Algorithm SHA256).Hash.ToLower() -ne "46797ae3928a7fb6e365f158f264208b41917e8f4e955b9ae025e452233f10a0") {
             throw "Bundled desktop checksum mismatch."
           }
 
-
           Expand-Archive -LiteralPath $zip -DestinationPath $env:GITHUB_WORKSPACE -Force
           Remove-Item $zip -Force
-
 
       # ---------------------------------------------------------------
       # 2. Validate settings + syntax of unpacked scripts
@@ -390,14 +382,12 @@ jobs:
             if ($errors.Count) { throw ($errors | Out-String) }
           }
 
-
       # ---------------------------------------------------------------
       # 3. Install desktop experience (from payload)
       # ---------------------------------------------------------------
       - name: Install desktop experience
         timeout-minutes: 8
         run: .\scripts\Install-Desktop.ps1
-
 
       # ---------------------------------------------------------------
       # 4. Anti-Cheat Driver Enforcement & Gaming / Controller Drivers
@@ -407,28 +397,23 @@ jobs:
           bcdedit /set nointegritychecks off
           bcdedit /set testsigning off
 
-
       - name: Install Core Gaming Runtimes & Virtual Controller Driver
         run: |
           winget install --id Microsoft.VCRedist.2015+.x64 --silent --accept-package-agreements --accept-source-agreements
           winget install --id Microsoft.VCRedist.2015+.x86 --silent --accept-package-agreements --accept-source-agreements
           winget install --id Microsoft.DirectX --silent --accept-package-agreements --accept-source-agreements
 
-
           $vigemUrl = "https://github.com/nefarius/ViGEmBus/releases/download/v1.22.0/ViGEmBus_1.22.0_x64_x86_arm64.exe"
           $vigemPath = Join-Path $env:TEMP "ViGEmBus_1.22.0_x64_x86_arm64.exe"
           [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
           Invoke-WebRequest -Uri $vigemUrl -OutFile $vigemPath -UserAgent "Mozilla/5.0"
 
-
           if (-not (Test-Path $vigemPath) -or (Get-Item $vigemPath).Length -lt 1000000) {
             throw "ViGEmBus installer download failed or returned an HTML page instead of the .exe binary."
           }
 
-
           Start-Process -FilePath $vigemPath -ArgumentList "/qn", "/norestart" -Wait
           Remove-Item $vigemPath -Force -ErrorAction SilentlyContinue
-
 
       # ---------------------------------------------------------------
       # 4b. Install apps requested via workflow_dispatch input
@@ -459,7 +444,6 @@ jobs:
             }
           }
 
-
       # ---------------------------------------------------------------
       # 5. Configure RDP + RemoteFX USB Redirection (Xbox Controller)
       # ---------------------------------------------------------------
@@ -472,29 +456,23 @@ jobs:
           Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' `
                            -Name "SecurityLayer" -Value 0 -Force
 
-
           $tsPolicyPath = "HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services"
           New-Item -Path $tsPolicyPath -Force | Out-Null
           Set-ItemProperty -Path $tsPolicyPath -Name "fDenyTSConnections" -Value 0 -Type DWord
           Set-ItemProperty -Path $tsPolicyPath -Name "fDisablePNPRedir" -Value 0 -Type DWord
           Set-ItemProperty -Path $tsPolicyPath -Name "fEnableVirtualizedGraphics" -Value 1 -Type DWord
 
-
           $clientPolicyPath = "HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services\Client"
           New-Item -Path $clientPolicyPath -Force | Out-Null
           Set-ItemProperty -Path $clientPolicyPath -Name "fUsbRedirectionEnableMode" -Value 2 -Type DWord
 
-
           gpupdate /force
-
 
           netsh advfirewall firewall delete rule name="RDP-Tailscale" 2>$null
           netsh advfirewall firewall add rule name="RDP-Tailscale" `
             dir=in action=allow protocol=TCP localport=3389
 
-
           Restart-Service -Name TermService -Force
-
 
       - name: Create RDP User with Secure Password
         env:
@@ -503,12 +481,10 @@ jobs:
         run: |
           $username = if ([string]::IsNullOrWhiteSpace($env:CUSTOM_USER)) { "RDP" } else { $env:CUSTOM_USER.Trim() }
 
-
           $upper   = [char[]](65..90)
           $lower   = [char[]](97..122)
           $number  = [char[]](48..57)
           $special = [char[]](33..47) + [char[]](58..64) + [char[]](91..96) + [char[]](123..126)
-
 
           $rawPassword  = @()
           $rawPassword += $upper   | Get-Random -Count 4
@@ -519,20 +495,16 @@ jobs:
           if ($env:FIXED_PASSWORD) { $password = $env:FIXED_PASSWORD }
           $securePass  = ConvertTo-SecureString $password -AsPlainText -Force
 
-
           if (Get-LocalUser -Name $username -ErrorAction SilentlyContinue) {
             Set-LocalUser -Name $username -Password $securePass
           } else {
             New-LocalUser -Name $username -Password $securePass -AccountNeverExpires
           }
 
-
           Add-LocalGroupMember -Group "Administrators"       -Member $username -ErrorAction SilentlyContinue
           Add-LocalGroupMember -Group "Remote Desktop Users" -Member $username -ErrorAction SilentlyContinue
 
-
           "RDP_CREDS=User: $username | Password: $password" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-
 
       # ---------------------------------------------------------------
       # 6. Tailscale
@@ -549,19 +521,23 @@ jobs:
             Remove-Item $installerPath -Force -ErrorAction SilentlyContinue
           }
 
-
       - name: Establish Tailscale Connection
         env:
           TS_AUTHKEY: ${{ secrets.TAILSCALE_AUTH_KEY }}
         run: |
           $tsExe = Join-Path $env:ProgramFiles "Tailscale\tailscale.exe"
-          & $tsExe up --authkey="$env:TS_AUTHKEY" --hostname="gh-runner-$env:GITHUB_RUN_ID" --unattended
-
+          $authKey = $env:TS_AUTHKEY.Trim()
+          Start-Service -Name Tailscale -ErrorAction SilentlyContinue
+          & $tsExe up --authkey="$authKey" --hostname="gh-runner-$env:GITHUB_RUN_ID" --unattended --reset
+          if ($LASTEXITCODE -ne 0) {
+            throw "tailscale up failed (exit $LASTEXITCODE). Ensure TAILSCALE_AUTH_KEY is valid and Reusable."
+          }
 
           $tsIP    = $null
           $retries = 0
           while (-not $tsIP -and $retries -lt 12) {
-            $tsIP = (& $tsExe ip -4 2>$null).Trim()
+            $tsIP = (& $tsExe ip -4 2>$null | Select-Object -First 1)
+            if ($tsIP) { $tsIP = $tsIP.Trim() }
             if (-not $tsIP) { Start-Sleep -Seconds 5; $retries++ }
           }
           if (-not $tsIP) {
@@ -569,7 +545,6 @@ jobs:
             exit 1
           }
           "TAILSCALE_IP=$tsIP" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-
 
       # ---------------------------------------------------------------
       # 7. Verify RDP
@@ -584,14 +559,98 @@ jobs:
           }
           Write-Host "TCP connectivity successful!"
 
+      # ---------------------------------------------------------------
+      # 7b. Install RDP GPU helper + Call Colab GPU API (from Windows)
+      # ---------------------------------------------------------------
+      - name: Install Colab GPU Helper for RDP
+        env:
+          GPU_API_KEY: ${{ secrets.GPU_API_KEY }}
+        run: |
+          $dir = "C:\ProgramData\ColabGPU"
+          New-Item -ItemType Directory -Path $dir -Force | Out-Null
+          New-Item -ItemType Directory -Path "C:\Users\Public\Desktop" -Force | Out-Null
 
-      # ---------------------------------------------------------------
-      # 7b. NEW — Call Colab GPU API (from Windows)
-      #     - Resolves Colab via MagicDNS or Tailscale IP lookup
-      #     - Verifies /health, prints nvidia-smi from /gpu
-      #     - Runs gpu_command via /run if provided
-      #     - Prints instructions for manual use from RDP
-      # ---------------------------------------------------------------
+          if (-not [string]::IsNullOrWhiteSpace($env:GPU_API_KEY)) {
+            [IO.File]::WriteAllText("$dir\api.key", $env:GPU_API_KEY.Trim())
+          }
+
+          $helperScript = @'
+          $ErrorActionPreference = 'Stop'
+          $cmd = ($args -join ' ').Trim()
+          $tsExe = Join-Path $env:ProgramFiles 'Tailscale\tailscale.exe'
+          $keyFile = 'C:\ProgramData\ColabGPU\api.key'
+          $urlFile = 'C:\ProgramData\ColabGPU\api.url'
+
+          if (-not (Test-Path $keyFile)) {
+            Write-Error "Missing $keyFile. Add the GPU_API_KEY GitHub secret and re-run the workflow."
+            exit 1
+          }
+          $apiKey = (Get-Content $keyFile -Raw).Trim()
+          $headers = @{ 'x-api-key' = $apiKey }
+
+          $candidates = [System.Collections.Generic.List[string]]::new()
+          $seen = @{}
+          function Add-Url([string]$u) {
+            if ($u -and -not $seen.ContainsKey($u)) { $seen[$u] = $true; $candidates.Add($u) }
+          }
+
+          if (Test-Path $tsExe) {
+            try {
+              $status = & $tsExe status --json 2>$null | ConvertFrom-Json
+              if ($status.Peer) {
+                $peers = $status.Peer.PSObject.Properties.Value |
+                  Where-Object { $_.HostName -like 'colab-ace*' -or $_.DNSName -like 'colab-ace*' } |
+                  Sort-Object @{Expression={ if ($_.Online) { 0 } else { 1 } }},
+                              @{Expression={ if ($_.HostName -eq 'colab-ace') { 0 } else { 1 } }}
+                foreach ($p in $peers) {
+                  foreach ($ip in ($p.TailscaleIPs | Where-Object { $_ -match '^\d+\.\d+\.\d+\.\d+$' })) {
+                    Add-Url "http://$($ip):8000"
+                  }
+                  if ($p.DNSName) { Add-Url "http://$($p.DNSName.TrimEnd('.')):8000" }
+                }
+              }
+            } catch {}
+          }
+          if (Test-Path $urlFile) { Add-Url ((Get-Content $urlFile -Raw).Trim()) }
+          Add-Url 'http://colab-ace:8000'
+
+          $base = $null
+          $health = $null
+          foreach ($c in $candidates) {
+            try {
+              $health = Invoke-RestMethod -Uri "$c/health" -TimeoutSec 3 -ErrorAction Stop
+              if ($health.status -eq 'ok') { $base = $c; break }
+            } catch {}
+          }
+
+          if (-not $base) {
+            Write-Error "Colab GPU API unreachable. Tried: $($candidates -join ', '). Ensure Cell 1 is running in Colab."
+            exit 1
+          }
+
+          if (-not $health.cuda) {
+            Write-Warning "Connected to $base, but CUDA is FALSE (Colab is not using a T4 GPU runtime)."
+          }
+
+          if (-not $cmd) {
+            Write-Host "Connected: $base | CUDA: $($health.cuda) | GPU: $($health.gpu)"
+            $gpu = Invoke-RestMethod -Uri "$base/gpu" -Headers $headers -TimeoutSec 15
+            if ($gpu.stdout) { Write-Host $gpu.stdout }
+            if ($gpu.stderr) { Write-Host $gpu.stderr }
+            exit $gpu.returncode
+          }
+
+          $body = @{ command = $cmd; timeout = 600 } | ConvertTo-Json
+          $resp = Invoke-RestMethod -Uri "$base/run" -Method Post -Headers $headers -Body $body -ContentType 'application/json' -TimeoutSec 660
+          if ($resp.stdout) { Write-Host $resp.stdout }
+          if ($resp.stderr) { Write-Host $resp.stderr }
+          exit $resp.returncode
+          '@
+
+          [IO.File]::WriteAllText("$dir\colab-gpu.ps1", $helperScript)
+          [IO.File]::WriteAllText("C:\Windows\colab-gpu.cmd", "@echo off`r`npowershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$dir\colab-gpu.ps1`" %*`r`n")
+          [IO.File]::WriteAllText("C:\Users\Public\Desktop\Test Colab GPU.cmd", "@echo off`r`npowershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$dir\colab-gpu.ps1`"`r`necho.`r`npause`r`n")
+
       - name: Call Colab GPU API
         if: inputs.call_colab_gpu_api
         continue-on-error: true
@@ -602,63 +661,85 @@ jobs:
           GPU_COMMAND:  ${{ inputs.gpu_command }}
         run: |
           if ([string]::IsNullOrWhiteSpace($env:GPU_API_KEY)) {
-            throw "GPU_API_KEY secret is missing. It was printed when Cell 1 finished on Colab."
+            "GPU_API_STATUS=Missing GPU_API_KEY GitHub secret" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+            throw "GPU_API_KEY secret is missing. Copy GPU_API_KEY from Cell 1 output into GitHub repository secrets."
           }
-          $headers = @{ "x-api-key" = $env:GPU_API_KEY }
+          $headers = @{ "x-api-key" = $env:GPU_API_KEY.Trim() }
           $tsExe = Join-Path $env:ProgramFiles "Tailscale\tailscale.exe"
 
-
-          # --- Resolve API base URL (try MagicDNS, then Tailscale IP) ---
+          # --- Resolve API base URL (online Tailscale peers first, then MagicDNS) ---
           $base = $null
+          $health = $null
           for ($i = 1; $i -le 30; $i++) {
-            $candidates = @("http://$($env:GPU_API_HOST):$($env:GPU_API_PORT)")
+            $candidates = [System.Collections.Generic.List[string]]::new()
+            $seen = @{}
             try {
               if (Test-Path $tsExe) {
                 $status = & $tsExe status --json 2>$null | ConvertFrom-Json
-                $peer = $status.Peer.PSObject.Properties.Value |
-                        Where-Object { $_.HostName -eq $env:GPU_API_HOST -or ($_.DNSName -like "*$($env:GPU_API_HOST)*") } |
-                        Select-Object -First 1
-                if ($peer -and $peer.TailscaleIPs -and $peer.TailscaleIPs.Count -gt 0) {
-                  $candidates += "http://$($peer.TailscaleIPs[0]):$($env:GPU_API_PORT)"
+                if ($status.Peer) {
+                  $peers = $status.Peer.PSObject.Properties.Value |
+                    Where-Object { $_.HostName -like "$($env:GPU_API_HOST)*" -or $_.DNSName -like "$($env:GPU_API_HOST)*" } |
+                    Sort-Object @{Expression={ if ($_.Online) { 0 } else { 1 } }},
+                                @{Expression={ if ($_.HostName -eq $env:GPU_API_HOST) { 0 } else { 1 } }}
+                  foreach ($p in $peers) {
+                    if (-not $p.Online) { continue }
+                    foreach ($ip in ($p.TailscaleIPs | Where-Object { $_ -match '^\d+\.\d+\.\d+\.\d+$' })) {
+                      $u = "http://$($ip):$($env:GPU_API_PORT)"
+                      if (-not $seen.ContainsKey($u)) { $seen[$u] = $true; $candidates.Add($u) }
+                    }
+                    if ($p.DNSName) {
+                      $u = "http://$($p.DNSName.TrimEnd('.')):$($env:GPU_API_PORT)"
+                      if (-not $seen.ContainsKey($u)) { $seen[$u] = $true; $candidates.Add($u) }
+                    }
+                  }
                 }
               }
             } catch {}
-
+            $fallback = "http://$($env:GPU_API_HOST):$($env:GPU_API_PORT)"
+            if (-not $seen.ContainsKey($fallback)) { $candidates.Add($fallback) }
 
             foreach ($c in $candidates) {
               try {
-                $h = Invoke-RestMethod -Uri "$c/health" -Headers $headers -TimeoutSec 3 -ErrorAction Stop
-                if ($h.status -eq 'ok') { $base = $c; break }
-              } catch {
-                if ($_.Exception.Message -match '401|Unauthorized') {
-                  throw "GPU API key was rejected (401) at $c. Check GPU_API_KEY secret matches the value printed by Cell 1."
-                }
-              }
+                $h = Invoke-RestMethod -Uri "$c/health" -TimeoutSec 3 -ErrorAction Stop
+                if ($h.status -eq 'ok') { $base = $c; $health = $h; break }
+              } catch {}
             }
             if ($base) { break }
-            Write-Host "[$i/30] waiting for Colab GPU API at $($env:GPU_API_HOST):$($env:GPU_API_PORT)..."
+            Write-Host "[$i/30] waiting for online Colab GPU API ($($env:GPU_API_HOST)*:$($env:GPU_API_PORT))..."
             Start-Sleep -Seconds 2
           }
 
-
           if (-not $base) {
-            throw "Colab GPU API unreachable. Is Cell 1 running in Colab? Test: http://$($env:GPU_API_HOST):$($env:GPU_API_PORT)/health"
+            "GPU_API_STATUS=Unreachable (verify Cell 1 is running on Colab and TAILSCALE_AUTH_KEY is Reusable)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+            throw "Colab GPU API unreachable. Ensure Cell 1 finished without errors on Colab."
           }
+
           Write-Host "✅ GPU API base: $base"
           "GPU_API_URL=$base" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-
+          [IO.File]::WriteAllText("C:\ProgramData\ColabGPU\api.url", $base)
 
           # --- /health ---
           Write-Host "`n=== /health ==="
-          $health = Invoke-RestMethod -Uri "$base/health" -Headers $headers -TimeoutSec 10
           $health | ConvertTo-Json -Depth 3
-
+          if (-not $health.cuda) {
+            "GPU_API_STATUS=Reachable at $base, but CUDA=false (switch Colab runtime to T4 GPU)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+            throw "Colab API is online at $base, but torch.cuda.is_available() is false. Change Colab runtime type to T4 GPU and re-run Cell 1."
+          }
+          "GPU_API_STATUS=Connected ($($health.gpu)) at $base" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
           # --- /gpu ---
           Write-Host "`n=== /gpu (nvidia-smi) ==="
-          $gpu = Invoke-RestMethod -Uri "$base/gpu" -Headers $headers -TimeoutSec 15
-          Write-Host $gpu.stdout
-
+          try {
+            $gpu = Invoke-RestMethod -Uri "$base/gpu" -Headers $headers -TimeoutSec 15
+          } catch {
+            if ($_.Exception.Message -match '401|Unauthorized') {
+              "GPU_API_STATUS=401 Invalid API key at $base" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+              throw "GPU_API_KEY was rejected (401) at $base. Copy the exact GPU_API_KEY printed by Cell 1 into GitHub secrets."
+            }
+            throw
+          }
+          if ($gpu.stdout) { Write-Host $gpu.stdout }
+          if ($gpu.stderr) { Write-Host $gpu.stderr }
 
           # --- /run (if command provided) ---
           if ($env:GPU_COMMAND -and $env:GPU_COMMAND.Trim() -ne '') {
@@ -683,14 +764,11 @@ jobs:
             Write-Host '  python3 -c "import torch; print(torch.cuda.get_device_name(0))"'
           }
 
-
           # --- Info for manual use from RDP ---
           Write-Host "`n=== Manual test from within RDP session ==="
-          Write-Host "Open PowerShell in RDP and run:"
-          Write-Host "  `$h = @{ 'x-api-key' = '<paste GPU_API_KEY from GitHub secret>' }"
-          Write-Host "  Invoke-RestMethod $base/health -Headers `$h"
-          Write-Host "  Invoke-RestMethod $base/gpu    -Headers `$h"
-
+          Write-Host "Open PowerShell or CMD in RDP and run:"
+          Write-Host "  colab-gpu"
+          Write-Host "  colab-gpu `"python3 -c 'import torch; print(torch.cuda.get_device_name(0))'`""
 
       # ---------------------------------------------------------------
       # 8. Maintain connection + Downloads.bat watcher
@@ -699,30 +777,22 @@ jobs:
         env:
           MINUTES: ${{ inputs.session_minutes }}
           CUSTOM_USER: ${{ inputs.rdp_user }}
-          GPU_API_HOST: colab-ace
-          GPU_API_PORT: '8000'
         run: |
           Write-Host "`n=== RDP ACCESS ==="
           Write-Host "Address: $env:TAILSCALE_IP"
           Write-Host "$env:RDP_CREDS"
           Write-Host "==================`n"
 
-
-          # NEW — GPU API info (only if the previous step resolved it)
-          if ($env:GPU_API_URL) {
-            Write-Host "=== GPU API (manual use from RDP) ==="
-            Write-Host "URL:  $env:GPU_API_URL"
-            Write-Host "Key:  value of GitHub secret GPU_API_KEY"
-            Write-Host "Test: Invoke-RestMethod $env:GPU_API_URL/health -Headers @{'x-api-key'='<key>'}"
-            Write-Host "======================================`n"
+          Write-Host "=== COLAB GPU API ==="
+          if ($env:GPU_API_STATUS) {
+            Write-Host "Status: $env:GPU_API_STATUS"
           } else {
-            Write-Host "=== GPU API ==="
-            Write-Host "Not reachable at this time."
-            Write-Host "Make sure Cell 1 is running in Colab, then from RDP run:"
-            Write-Host "  Invoke-RestMethod http://$($env:GPU_API_HOST):$($env:GPU_API_PORT)/health -Headers @{'x-api-key'='<key>'}"
-            Write-Host "================`n"
+            Write-Host "Status: Not checked during workflow (call_colab_gpu_api=false)"
           }
-
+          Write-Host "Inside RDP PowerShell/CMD run:"
+          Write-Host "  colab-gpu"
+          Write-Host "  colab-gpu `"python3 -c 'import torch; print(torch.cuda.get_device_name(0))'`""
+          Write-Host "=====================`n"
 
           $username     = if ([string]::IsNullOrWhiteSpace($env:CUSTOM_USER)) { "RDP" } else { $env:CUSTOM_USER.Trim() }
           $rdpProfile   = "C:\Users\$username"
@@ -731,12 +801,10 @@ jobs:
           $downloadPath = "$startupPath\Downloads.bat"
           $watcherDone  = $true   # third-party Downloads.bat disabled
 
-
           $end = (Get-Date).AddMinutes([int]$env:MINUTES)
           while ((Get-Date) -lt $end) {
             $remaining = [math]::Ceiling(($end - (Get-Date)).TotalMinutes)
             Write-Host "[$(Get-Date)] RDP Active — $remaining min remaining. Cancel the workflow in GitHub to terminate."
-
 
             if (-not $watcherDone) {
               if (Test-Path $rdpProfile) {
@@ -751,7 +819,6 @@ jobs:
                     throw "Downloads.bat download looks invalid (size=$fileSize, first line='$firstLine')"
                   }
                   Write-Host "✅ Downloads.bat copied to $downloadPath ($fileSize bytes)"
-
 
                   $taskName  = "TechDecodeDownloads"
                   $action    = New-ScheduledTaskAction -Execute "cmd.exe" -Argument "/k `"$downloadPath`""
@@ -772,10 +839,8 @@ jobs:
               }
             }
 
-
             Start-Sleep -Seconds ([math]::Min(60, [math]::Max(1, ($end - (Get-Date)).TotalSeconds)))
           }
-
 
       # ---------------------------------------------------------------
       # 9. Always clean up
@@ -789,7 +854,6 @@ jobs:
           Unregister-ScheduledTask -TaskName TechDecodeDownloads -Confirm:$false -ErrorAction SilentlyContinue
           Write-Host 'Session ended. The hosted runner and its files are temporary.'
           exit 0
-
 
   # ==================================================================
   # Job 2: Self-hosted colab-gpu — runs ON Colab, uses local T4
@@ -809,7 +873,6 @@ jobs:
           whoami
           hostname
 
-
       - name: GPU check (nvidia-smi)
         run: |
           echo "=== nvidia-smi ==="
@@ -817,7 +880,6 @@ jobs:
           echo
           echo "=== GPU devices ==="
           ls -la /dev/nvidia* 2>/dev/null || echo "no /dev/nvidia* devices"
-
 
       - name: PyTorch CUDA check
         run: |
@@ -843,7 +905,6 @@ jobs:
               print("error:", type(e).__name__, e)
           PYEOF
 
-
       - name: Colab RDP state
         run: |
           if [ -f /content/colab_rdp_state.json ]; then
@@ -851,7 +912,6 @@ jobs:
           else
             echo "No /content/colab_rdp_state.json — did you run Cell 1?"
           fi
-
 
       - name: GPU work (placeholder)
         run: |
